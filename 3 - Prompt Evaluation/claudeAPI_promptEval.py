@@ -94,7 +94,12 @@ try:
         """
         messages = []
         add_user_message(messages, prompt)
+
+        ########
+        # This assistant message prefilling is not supported since Claude Opus 4.6, and Claude Sonnet 4.6
         add_assistant_message(messages, "```code")
+        ########
+
         output = chat(messages, stop_sequences=["```"])
         return output
 
