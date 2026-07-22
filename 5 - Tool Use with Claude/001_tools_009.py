@@ -204,8 +204,6 @@ batch_tool_schema = {
     },
 }
 
-pass
-
 # In[43]:
 
 
@@ -242,6 +240,18 @@ get_current_datetime_schema = ToolParam(
 
 import json
 
+def run_batch(invocations=[]):
+    batch_output = []
+
+    for invocation in invocations:
+        name=invocation["name"]
+        args = json.loads(invocation["arguments"])
+
+        tool_output = run_tool(name, args)
+
+        batch_output.append({"tool_name":name,
+                             "output":tool_output})
+    return batch_output
 
 def run_tool(tool_name, tool_input):
     if tool_name == "get_current_datetime":
@@ -250,6 +260,8 @@ def run_tool(tool_name, tool_input):
         return add_duration_to_datetime(**tool_input)
     elif tool_name == "set_reminder":
         return set_reminder(**tool_input)
+    elif tool_name == "batch_tool":
+        return run_batch(**tool_input)
 
 
 def run_tools(message):
@@ -288,6 +300,7 @@ def run_conversation(messages):
                 get_current_datetime_schema,
                 add_duration_to_datetime_schema,
                 set_reminder_schema,
+                batch_tool_schema
             ],
         )
 
@@ -308,7 +321,10 @@ def run_conversation(messages):
 messages = []
 add_user_message(
     messages,
-    "Set a reminder for my doctors appointment. Its 177 days after Jan 1st, 2050.",
+    """Set two reminders for Jan 1st, 2025 at 8AM:
+            * I have a doctors appointment
+            * Taxes are due
+    """,
 )
 response = run_conversation(messages)
 print(response)
